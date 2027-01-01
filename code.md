@@ -453,8 +453,8 @@ for (Product product : products) {
 ```java
 Map<String, Product> cheapestByCategory = products.stream()
     .collect(Collectors.toMap(
-        Product::getCategory,  // must never be `null`!
-        Function.identity(),   // equivalent to: p -> p
+        Product::getCategory,
+        Function.identity(),   // equivalent to: p -> p (value must never be `null`!)
         BinaryOperator.minBy(  // optional
             Comparator.comparing(Product::getPrice)
         )
@@ -482,7 +482,7 @@ for (Order order : orders) {
 
 ```java
 Map<String, List<Order>> ordersByCustomer = orders.stream()
-    .collect(Collectors.groupingBy(Order::getCustomerId));
+    .collect(Collectors.groupingBy(Order::getCustomerId)); // key must never be `null`!
 ```
 
 # Collectors.mapping: Group product names by category
@@ -549,7 +549,7 @@ Map<String, Long> mapNameToSales = new HashMap<>();
 for (Order order : orders) {
     for (Item item : order.getItems()) {
         mapNameToSales.put(item.getName(), mapNameToSales.getOrDefault(item.getName(), 0L) + 1L);
- // or: mapNameToSales.merge(item.name(), 1L, Long::sum);
+ // or: mapNameToSales.merge(item.getName(), 1L, Long::sum);
     }
 }
 ```
@@ -752,9 +752,10 @@ The "spike" is the first packet where `loss > threshold`.
 ```java
 List<Packet> beforeFirstSpike = new ArrayList<>();
 for (Packet p : packets) {
-    if (p.getLoss() <= threshold) {
-        beforeFirstSpike.add(p);
+    if (p.getLoss() > threshold) {
+        break;
     }
+    beforeFirstSpike.add(p);
 }
 ```
 
